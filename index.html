@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>KPI mới · Team DE · Plan nhân sự</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1a2b6d; --ink-soft:#4a5a9e; --paper:#f5f7ff; --card:#ffffff;
+    --line:#dde3f7; --accent:#ff8a3d; --accent-soft:#ffe4cc;
+    --good:#12b76a; --good-bg:#d1f7e5; --warn:#f0453a; --warn-bg:#ffe0dd;
+    --mid:#f5a524; --mid-bg:#fff2d1;
+    --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+    --display:'Space Grotesk','Inter',sans-serif;
+    --body:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;padding:40px 18px 80px;}
+  .wrap{max-width:960px;margin:0 auto;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:26px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  h1{font-family:var(--display);font-size:clamp(23px,4vw,29px);margin:0 0 8px;font-weight:700;letter-spacing:-0.01em;}
+  .sub{color:var(--ink-soft);font-size:14px;max-width:720px;}
+
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:26px;flex-wrap:wrap;}
+  .tab-btn{font-family:var(--mono);font-size:12px;background:none;border:none;cursor:pointer;padding:10px 14px;color:var(--ink-soft);border-bottom:2px solid transparent;margin-bottom:-1px;}
+  .tab-btn:hover{color:var(--ink);}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700;}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  h2{font-family:var(--display);font-size:18px;margin:0 0 6px;font-weight:700;display:flex;align-items:baseline;gap:9px;}
+  h2 .num{font-family:var(--mono);font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+  h3{font-family:var(--display);font-size:15px;margin:22px 0 8px;font-weight:700;color:var(--ink);}
+  .note{color:var(--ink-soft);font-size:13.5px;margin:0 0 14px;max-width:720px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:18px;}
+  th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--ink);padding:8px 10px;}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.num-cell{font-family:var(--mono);text-align:right;}
+  tr.total td{font-weight:700;background:var(--accent-soft);}
+  .lvl1{background:#eef1ff;} .lvl2{background:var(--accent-soft);} .lvl3{background:var(--good-bg);}
+
+  .status{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+  .status.good{background:var(--good-bg);color:var(--good);}
+  .status.warn{background:var(--warn-bg);color:var(--warn);}
+  .status.mid{background:var(--mid-bg);color:var(--mid);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin-bottom:14px;}
+  .card-title{font-family:var(--display);font-weight:700;font-size:14px;margin-bottom:6px;}
+  .card p{margin:0 0 8px;font-size:13.5px;}
+  .card p:last-child{margin-bottom:0;}
+  ul.list{margin:0 0 14px;padding-left:18px;font-size:13.5px;}
+  ul.list li{margin-bottom:6px;}
+
+  .formula-box{
+    background:var(--ink);color:#fff;border-radius:6px;padding:14px 18px;
+    font-family:var(--mono);font-size:12.5px;margin-bottom:16px;line-height:1.7;
+  }
+  .formula-box .fname{color:var(--accent-soft);}
+  .fml{font-family:var(--mono);font-size:11.5px;background:#eef1ff;color:var(--ink);border-left:3px solid var(--accent);padding:5px 9px;border-radius:0 4px 4px 0;margin-top:6px;display:inline-block;}
+
+  /* interactive calculator */
+  .calc{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--card);margin-bottom:16px;}
+  .calc-controls{margin-bottom:14px;}
+  .calc-role{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .calc-role label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft);}
+  .calc-role select{font-family:var(--mono);font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:#fff;}
+  .presets{display:flex;gap:6px;margin-left:auto;}
+  .presets button{font-family:var(--mono);font-size:11px;padding:5px 11px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:5px;cursor:pointer;}
+  .presets button:hover{background:var(--ink);color:#fff;}
+  .team-input{display:grid;grid-template-columns:100px 120px 120px 1fr 58px;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);}
+  .team-input .tname{font-weight:700;font-size:13.5px;}
+  .team-input .kpi-wrap{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);display:flex;flex-direction:column;gap:2px;}
+  .team-input .kpi-wrap input{width:110px;font-family:var(--mono);font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:4px;}
+  .team-input input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;}
+  .team-input .pctval{font-family:var(--mono);font-weight:700;font-size:14px;text-align:right;color:var(--accent);}
+  .calc-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .calc-summary .chip{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px;}
+  .calc-summary .chip b{display:block;font-family:var(--mono);font-size:15px;color:var(--ink);margin-top:2px;}
+  table.calc-table td,table.calc-table th{font-size:12.5px;}
+  .calc-table .num{font-family:var(--mono);text-align:right;}
+  .calc-warn{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+  .calc-warn .w{border-radius:6px;padding:9px 12px;font-size:12.5px;display:flex;gap:8px;align-items:flex-start;}
+  .calc-warn .w.red{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);}
+  .calc-warn .w.amber{background:var(--accent-soft);color:#9a4a10;border:1px solid var(--accent);}
+  .calc-warn .w.ok{background:var(--good-bg);color:var(--good);border:1px solid var(--good);}
+  .calc-warn .w .ic{font-weight:700;flex:none;}
+  @media(max-width:640px){.team-input{grid-template-columns:1fr 1fr;}.team-input input[type=range]{grid-column:1/-1;}}
+
+  .chart-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px 8px;margin-bottom:16px;height:280px;position:relative;}
+  .star-badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-family:var(--mono);font-size:10.5px;font-weight:700;
+    background:var(--warn);color:#fff;padding:2px 9px;border-radius:99px;
+    margin-left:8px;vertical-align:middle;
+  }
+
+  /* org chart */
+  .org-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0 28px;}
+  .org-root{
+    background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;
+    padding:10px 22px;border-radius:8px;font-size:14px;
+  }
+  .org-line-v{width:2px;height:22px;background:var(--ink);}
+  .org-children-row{display:flex;gap:18px;position:relative;padding-top:22px;flex-wrap:wrap;justify-content:center;}
+  .org-children-row::before{content:'';position:absolute;top:0;left:10%;right:10%;height:2px;background:var(--ink);}
+  .org-child{position:relative;display:flex;flex-direction:column;align-items:center;width:200px;}
+  .org-child::before{content:'';position:absolute;top:-22px;left:50%;width:2px;height:22px;background:var(--ink);transform:translateX(-50%);}
+  .org-box{
+    background:var(--card);border:2px solid var(--ink);border-radius:8px;
+    padding:10px 14px;text-align:center;width:100%;
+  }
+  .org-box .org-role{font-family:var(--display);font-weight:700;font-size:14px;color:var(--ink);}
+  .org-sub{margin-top:10px;width:100%;}
+  .org-sub-box{
+    background:var(--accent-soft);border-radius:6px;padding:8px 10px;font-size:12px;
+    margin-bottom:6px;text-align:left;
+  }
+  .org-sub-box .sub-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:2px;}
+
+  footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-soft);font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Chính sách KPI · Nguồn lực DE · Plan nhân sự</div>
+    <h1>Đề xuất KPI & Nguồn lực Team External</h1>
+    <p class="sub">Dựa trên số liệu doanh thu thực tế 6 tháng đầu năm và bảng cấp độ hoa hồng hiện hành của phòng.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1">1 · KPI</button>
+    <button class="tab-btn" data-tab="tab2">2 · Chính sách COM</button>
+    <button class="tab-btn" data-tab="tab3">3 · Yêu cầu output DE</button>
+  </div>
+
+  <!-- ============ TAB 1 · KPI ============ -->
+  <div class="tab-panel active" id="tab1">
+
+    <h2><span class="num">1.1</span> Hiện trạng doanh số</h2>
+    <p class="note">Doanh số 6 tháng đầu năm (đã gồm Yến +501tr): <strong>3.610.237.200</strong> — <span class="status warn">Chưa đạt Level 1</span>, còn thiếu ~40 triệu so với mốc Level 1 = 3.650.000.000.</p>
+
+    <h3>Doanh thu theo team (6 tháng đầu năm)</h3>
+    <div class="chart-box"><canvas id="chartHienTai"></canvas></div>
+
+    <h2><span class="num">1.2</span> KPI chốt <span class="star-badge">★ MỚI</span></h2>
+    <table>
+      <tr><th>Team</th><th>Doanh thu thực tế (6T)</th><th>KPI target năm</th><th>% đạt</th></tr>
+      <tr><td>chinhbui02</td><td class="num-cell">227.404.800</td><td class="num-cell">1.000.000.000</td><td class="num-cell">22.74%</td></tr>
+      <tr><td>thangtruong</td><td class="num-cell">509.900.400</td><td class="num-cell">2.000.000.000</td><td class="num-cell">25.50%</td></tr>
+      <tr><td>yenngo</td><td class="num-cell">2.248.260.000</td><td class="num-cell">5.200.000.000</td><td class="num-cell">43.24%</td></tr>
+      <tr><td>Khác (chưa gán)</td><td class="num-cell">624.672.000</td><td class="num-cell">—</td><td class="num-cell">—</td></tr>
+      <tr class="total"><td>Grand Total</td><td class="num-cell">3.610.237.200</td><td class="num-cell">8.200.000.000</td><td>—</td></tr>
+    </table>
+    <p class="note">Bộ KPI chốt: Yến 5,2 tỷ · Thắng 2 tỷ · Chính 1 tỷ — tổng target năm 8,2 tỷ. % đạt tính theo doanh thu thực tế 6 tháng / target năm.</p>
+  </div>
+
+  <!-- ============ TAB 2 · CHÍNH SÁCH COM ============ -->
+  <div class="tab-panel" id="tab2">
+
+    <h2><span class="num">2.1</span> Bảng mốc doanh thu & % hoa hồng (hiện hành)</h2>
+    <table>
+      <tr><th>Level</th><th>Mốc Rev</th><th>%COM SE</th><th>%COM TK (DA)</th><th>%COM TK (DE)</th><th>%COM PM</th><th>Thưởng nóng cuối năm</th></tr>
+      <tr class="lvl1">
+        <td>Level 1</td><td class="num-cell">3.650.000.000</td>
+        <td class="num-cell">5.0%</td><td class="num-cell">25.0%</td><td class="num-cell">25.0%</td><td class="num-cell">3.0%</td>
+        <td class="num-cell">10.000.000</td>
+      </tr>
+      <tr class="lvl2">
+        <td>Level 2</td><td class="num-cell">6.500.000.000</td>
+        <td class="num-cell">8.5%</td><td class="num-cell">30.0%</td><td class="num-cell">27.5%</td><td class="num-cell">6.5%</td>
+        <td class="num-cell">80.000.000</td>
+      </tr>
+      <tr class="lvl3">
+        <td>Level 3</td><td class="num-cell">8.000.000.000</td>
+        <td class="num-cell">10.0%</td><td class="num-cell">30.0%</td><td class="num-cell">30.0%</td><td class="num-cell">8.0%</td>
+        <td class="num-cell">150.000.000</td>
+      </tr>
+    </table>
+
+    <h2><span class="num">2.2</span> Nguyên tắc & công thức <span class="star-badge">★ MỚI</span></h2>
+    <p class="note"><strong>Nguyên tắc cốt lõi:</strong> Level (mốc %COM) do <em>tổng doanh thu cả phòng</em> quyết định, nhưng mỗi team chỉ được hưởng phần %COM <em>tương ứng với mức hoàn thành target riêng</em>. Team làm tròn việc không bị thiệt vì team khác; team chưa đạt thì phần %COM dôi ra được giữ lại.</p>
+
+    <h3>Các bước tính — diễn giải & công thức</h3>
+    <div class="formula-box" style="font-size:11.5px;">
+      <span class="fname">Ký hiệu:</span> R<sub>i</sub> doanh thu team · K<sub>i</sub> KPI team · p<sub>i</sub> = R<sub>i</sub>/K<sub>i</sub> (%đạt) · R<sub>khác</sub> doanh thu không tính KPI · c<sub>L</sub> %COM nền Level L · c<sub>L+1</sub> rate Level kế tiếp · H<sub>L</sub> thưởng nóng mốc Level L
+    </div>
+    <table>
+      <tr><th style="width:40px;">Bước</th><th>Diễn giải &amp; công thức</th></tr>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Tổng doanh thu cả phòng (gồm khoản Khác) rơi vào mốc Level nào → lấy %COM nền c<sub>L</sub> và thưởng nóng H<sub>L</sub> của Level đó theo role (bảng 2.1).<div class="fml">R<sub>tổng</sub> = Σ R<sub>i</sub> + R<sub>khác</sub> &nbsp;→&nbsp; Level L → c<sub>L</sub>, H<sub>L</sub></div></td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td>%COM áp dụng cho từng team = %COM nền × mức hoàn thành target riêng (trần 100%).<div class="fml">a<sub>i</sub> = c<sub>L</sub> × min(p<sub>i</sub>, 100%)</div></td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td>COM thực nhận của team = %COM áp dụng × doanh thu thực tế team.<div class="fml">COM<sub>i</sub> = a<sub>i</sub> × R<sub>i</sub></div></td>
+      </tr>
+      <tr>
+        <td><strong>4</strong></td>
+        <td>Team CHƯA đạt: phần %COM bị giữ lại (chênh lệch), gom thành nguồn bù P.<div class="fml">Δ<sub>i</sub> = (c<sub>L</sub> − a<sub>i</sub>) × R<sub>i</sub> &nbsp;;&nbsp; P = Σ Δ<sub>i</sub></div></td>
+      </tr>
+      <tr>
+        <td><strong>5</strong></td>
+        <td>Team ĐẠT ≥100% (và phòng chưa ở Level cao nhất): nâng %COM lên rate Level kế tiếp → phần bù B<sub>i</sub>.<div class="fml">B<sub>i</sub> = (c<sub>L+1</sub> − c<sub>L</sub>) × R<sub>i</sub> &nbsp;;&nbsp; ΣB = Σ B<sub>i</sub></div></td>
+      </tr>
+      <tr>
+        <td><strong>6</strong></td>
+        <td>Lấy nguồn bù theo thứ tự: ① từ nguồn bù P trước; ② thiếu thì rút quỹ thưởng nóng H<sub>L</sub>. Nếu vẫn thiếu (S&gt;0) → cảnh báo vượt thưởng.<div class="fml">b<sub>P</sub> = min(ΣB, P) ; b<sub>H</sub> = min(ΣB − b<sub>P</sub>, H<sub>L</sub>) ; S = ΣB − b<sub>P</sub> − b<sub>H</sub></div></td>
+      </tr>
+      <tr>
+        <td><strong>7</strong></td>
+        <td>COM cuối cùng team nhận = COM thực nhận + phần bù.<div class="fml">COM*<sub>i</sub> = COM<sub>i</sub> + B<sub>i</sub></div></td>
+      </tr>
+      <tr>
+        <td><strong>8</strong></td>
+        <td>Quỹ thưởng nóng cuối năm = thưởng mốc Level còn lại + phần nguồn bù còn dư.<div class="fml">Q = (H<sub>L</sub> − b<sub>H</sub>) + (P − b<sub>P</sub>)</div></td>
+      </tr>
+    </table>
+
+    <h3>Ví dụ cụ thể — team Yến đạt (role SE)</h3>
+    <p class="note">Giả định cuối năm: <strong>Yến đạt 100%</strong>, Thắng đạt 70%, Chính đạt 50%, khoản Khác 0,2 tỷ. Làm lần lượt từng bước:</p>
+    <table>
+      <tr><th style="width:44px;">Bước</th><th>Cách tính (thay số)</th><th>Kết quả</th></tr>
+
+      <tr><td><strong>1</strong></td>
+        <td>Doanh thu từng team = %đạt × KPI:<br>
+        Yến 100% × 5,2 tỷ = 5,2 tỷ · Thắng 70% × 2 tỷ = 1,4 tỷ · Chính 50% × 1 tỷ = 0,5 tỷ<br>
+        R<sub>tổng</sub> = 5,2 + 1,4 + 0,5 + 0,2 (Khác) = <strong>7,3 tỷ</strong> → nằm giữa 6,5–8,0 tỷ</td>
+        <td class="num-cell"><strong>Level 2</strong><br>c<sub>L</sub> = 8,5%<br>c<sub>L+1</sub> = 10%<br>H<sub>L</sub> = 80.000.000</td></tr>
+
+      <tr><td><strong>2</strong></td>
+        <td>%COM áp dụng = 8,5% × %đạt (trần 100%):<br>
+        Yến 8,5% × 100% = 8,50%<br>
+        Thắng 8,5% × 70% = 5,95%<br>
+        Chính 8,5% × 50% = 4,25%</td>
+        <td class="num-cell">8,50%<br>5,95%<br>4,25%</td></tr>
+
+      <tr><td><strong>3</strong></td>
+        <td>COM = %COM áp dụng × doanh thu team:<br>
+        Yến 8,50% × 5,2 tỷ<br>
+        Thắng 5,95% × 1,4 tỷ<br>
+        Chính 4,25% × 0,5 tỷ</td>
+        <td class="num-cell">442.000.000<br>83.300.000<br>21.250.000</td></tr>
+
+      <tr><td><strong>4</strong></td>
+        <td>Chênh (team chưa đạt) = (8,5% − %COM áp dụng) × doanh thu:<br>
+        Thắng (8,5% − 5,95%) × 1,4 tỷ = 2,55% × 1,4 tỷ<br>
+        Chính (8,5% − 4,25%) × 0,5 tỷ = 4,25% × 0,5 tỷ<br>
+        Yến đạt 100% → không có chênh<br>
+        <strong>Nguồn bù P = 35,7tr + 21,25tr</strong></td>
+        <td class="num-cell">Thắng 35.700.000<br>Chính 21.250.000<br>Yến 0<br><strong>P = 56.950.000</strong></td></tr>
+
+      <tr><td><strong>5</strong></td>
+        <td>Team đạt = Yến → nâng lên rate Level kế tiếp (10%):<br>
+        B = (10% − 8,5%) × 5,2 tỷ = 1,5% × 5,2 tỷ</td>
+        <td class="num-cell">ΣB = 78.000.000</td></tr>
+
+      <tr><td><strong>6</strong></td>
+        <td>Cần bù 78tr. Lấy nguồn theo thứ tự:<br>
+        ① Từ nguồn bù P: lấy hết 56,95tr (P chỉ có bấy nhiêu)<br>
+        ② Còn thiếu 78 − 56,95 = 21,05tr → rút từ quỹ thưởng nóng (80tr)<br>
+        Không còn thiếu → S = 0</td>
+        <td class="num-cell">b<sub>P</sub> = 56.950.000<br>b<sub>H</sub> = 21.050.000<br>S = 0</td></tr>
+
+      <tr><td><strong>7</strong></td>
+        <td>COM sau bù = COM + phần bù:<br>
+        Yến 442tr + 78tr<br>Thắng & Chính giữ nguyên</td>
+        <td class="num-cell">Yến <strong>520.000.000</strong><br>Thắng 83.300.000<br>Chính 21.250.000</td></tr>
+
+      <tr class="total"><td><strong>8</strong></td>
+        <td>Quỹ thưởng nóng cuối năm = (H<sub>L</sub> − b<sub>H</sub>) + (P − b<sub>P</sub>)<br>
+        = (80tr − 21,05tr) + (56,95tr − 56,95tr) = 58,95tr + 0</td>
+        <td class="num-cell">58.950.000</td></tr>
+    </table>
+    <p class="note">Yén đạt 100% được đảm bảo rate 10% (bằng Level 3) dù phòng mới ở Level 2. Vì Yén là team lớn, phần bù (78tr) <strong>vượt chênh gom được (56,95tr)</strong> → phải rút thêm 21,05tr từ quỹ thưởng nóng, làm quỹ giảm từ 80tr xuống 58,95tr. Bấm nút preset ở bảng tính 2.3 để thử các kịch bản khác.</p>
+
+    <h2><span class="num">2.3</span> Bảng tính tương tác — kéo thả %đạt của từng team <span class="star-badge">★ MỚI</span></h2>
+    <p class="note">Nhập <strong>KPI năm</strong> và <strong>thực đạt (doanh thu thực)</strong> của từng team, hoặc kéo thanh trượt %đạt (3 ô đồng bộ với nhau). Mọi chỉ số tự tính lại: Level phòng, %COM, COM thực nhận, chênh lệch, phần bù (bảo đảm rate Level kế tiếp), quỹ thưởng nóng cuối năm, và <strong>cảnh báo khi vượt thưởng</strong>.</p>
+
+    <div class="calc">
+      <div class="calc-controls">
+        <div class="calc-role">
+          <label>Role tính %COM:</label>
+          <select id="roleSel">
+            <option value="SE">SE</option>
+            <option value="DA">TK (DA)</option>
+            <option value="DE">TK (DE)</option>
+            <option value="PM">PM</option>
+          </select>
+          <div class="presets">
+            <button data-p="th1">TH1</button>
+            <button data-p="th2">TH2</button>
+            <button data-p="th3">TH3</button>
+            <button data-p="reset">Reset</button>
+          </div>
+        </div>
+        <div id="teamInputs"></div>
+        <div class="team-input" style="grid-template-columns:100px 1fr;">
+          <span class="tname" style="color:var(--ink-soft);">Khác</span>
+          <span class="kpi-wrap">Doanh thu khác — không tính KPI (đ), chỉ cộng vào tổng để xét Level
+            <input type="number" step="10000000" value="624672000" id="khacInput">
+          </span>
+        </div>
+      </div>
+
+      <div class="calc-summary" id="summaryBox"></div>
+
+      <table class="calc-table">
+        <tr><th>Team</th><th>%đạt</th><th>Doanh thu</th><th>%COM áp dụng</th><th>COM</th><th>Chênh</th><th>Phần bù</th><th>COM sau bù</th></tr>
+        <tbody id="calcRows"></tbody>
+      </table>
+      <p class="note" id="fundNote"></p>
+      <div class="calc-warn" id="warnBox"></div>
+    </div>
+  </div>
+  <!-- ============ TAB 3 · YÊU CẦU OUTPUT DE ============ -->
+  <div class="tab-panel" id="tab3">
+
+    <h2><span class="num">3.1</span> Danh mục sản phẩm DE</h2>
+    <p class="note">DE hiện bàn giao cho External 4 nhóm sản phẩm. Yêu cầu output ở mục 3.2 được định nghĩa riêng cho từng nhóm.</p>
+    <table>
+      <tr><th>#</th><th>Nhóm sản phẩm</th><th>Mô tả</th></tr>
+      <tr><td>1</td><td><strong>Nhà kho dữ liệu / Pipeline</strong></td><td>Data warehouse + luồng nạp/biến đổi dữ liệu cấp cho DA làm báo cáo</td></tr>
+      <tr><td>2</td><td><strong>Hệ thống tích hợp</strong></td><td>Tích hợp dữ liệu 1 chiều/2 chiều giữa các phần mềm, ứng dụng, website, cơ sở dữ liệu</td></tr>
+      <tr><td>3</td><td><strong>Website</strong></td><td>Website tra cứu/hiển thị dữ liệu, portal cho khách hàng/nội bộ</td></tr>
+      <tr><td>4</td><td><strong>AppBI (Form, Visual BI)</strong></td><td>Ứng dụng nhập liệu (Form) + báo cáo trực quan (Visual BI)</td></tr>
+    </table>
+
+    <h2><span class="num">3.2</span> Yêu cầu output theo từng sản phẩm <span class="star-badge">★ MỚI</span></h2>
+    <p class="note">Mỗi sản phẩm có định nghĩa <strong>Đạt</strong> đo được để đánh giá đạt/không đạt, không cảm tính.</p>
+    <table>
+      <tr><th>Sản phẩm</th><th>Output bàn giao</th><th>Định nghĩa "Đạt" (đo được)</th><th>Cách kiểm chứng</th></tr>
+      <tr>
+        <td><strong>1. Nhà kho dữ liệu / Pipeline</strong></td>
+        <td>Schema/bảng trong kho + pipeline nạp dữ liệu</td>
+        <td>Schema khớp 100% data model DA duyệt; pipeline chạy đúng lịch, thành công ≥ 95%/tháng, có cảnh báo lỗi ≤ 30 phút; số liệu khớp nguồn sai lệch 0%; không trùng khoá chính</td>
+        <td>Log chạy pipeline + bản đối soát số liệu + spec data model</td>
+      </tr>
+      <tr>
+        <td><strong>2. Hệ thống tích hợp</strong></td>
+        <td>Kết nối đồng bộ giữa 2 hệ thống (1 chiều/2 chiều)</td>
+        <td>Đồng bộ đúng chiều đã thống nhất; độ trễ ≤ ngưỡng cam kết; không mất/trùng bản ghi khi sync; có retry + log lỗi; có bảng mapping field giữa 2 hệ thống</td>
+        <td>Log đồng bộ + đối soát số bản ghi 2 đầu + tài liệu mapping</td>
+      </tr>
+      <tr>
+        <td><strong>3. Website</strong></td>
+        <td>Website chạy trên môi trường production</td>
+        <td>Uptime ≥ [X]%; dữ liệu hiển thị khớp nguồn & đúng thời điểm cập nhật; tương thích desktop + mobile; có phân quyền truy cập theo vai trò; có tài liệu hướng dẫn sử dụng</td>
+        <td>Báo cáo uptime + đối soát dữ liệu + checklist UAT</td>
+      </tr>
+      <tr>
+        <td><strong>4. AppBI (Form, Visual BI)</strong></td>
+        <td>Form nhập liệu + báo cáo Visual BI</td>
+        <td>Form: có validate đầu vào, lưu đúng & đủ về kho, không sai/trùng bản ghi. Visual: chỉ số đúng định nghĩa, cập nhật đúng lịch, đạt chuẩn thẩm mỹ báo cáo team (chart đúng context, format số, có HDSD); có phân quyền xem</td>
+        <td>Test case Form + đối chiếu chỉ số + checklist chất lượng báo cáo của team</td>
+      </tr>
+    </table>
+
+    <h2><span class="num">3.3</span> Ngưỡng vận hành & SLA theo từng sản phẩm</h2>
+    <p class="note">Các con số dưới đây là mức <strong>đề xuất</strong> — cần chốt lại với DE. Mỗi sản phẩm có ngưỡng riêng vì tính chất vận hành khác nhau.</p>
+    <table>
+      <tr><th>Sản phẩm</th><th>Ngưỡng vận hành</th><th>SLA phản hồi sự cố</th><th>SLA bàn giao</th></tr>
+      <tr>
+        <td><strong>1. Nhà kho dữ liệu / Pipeline</strong></td>
+        <td>Pipeline chạy thành công ≥ 95%/tháng; cảnh báo lỗi ≤ 30 phút</td>
+        <td>≤ 4 giờ làm việc</td>
+        <td>Cấp dữ liệu mới theo yêu cầu ≤ 2 ngày làm việc</td>
+      </tr>
+      <tr>
+        <td><strong>2. Hệ thống tích hợp</strong></td>
+        <td>Đồng bộ thành công ≥ 99%; độ trễ ≤ [15] phút (hoặc đúng lịch batch); 0 bản ghi mất/trùng</td>
+        <td>≤ 4 giờ làm việc (lỗi sync ưu tiên cao)</td>
+        <td>Dựng luồng tích hợp mới ≤ [X] ngày</td>
+      </tr>
+      <tr>
+        <td><strong>3. Website</strong></td>
+        <td>Uptime ≥ 99%; thời gian tải trang ≤ [3] giây</td>
+        <td>≤ 8 giờ làm việc</td>
+        <td>Bàn giao/đổi tính năng theo deadline đã chốt</td>
+      </tr>
+      <tr>
+        <td><strong>4. AppBI (Form, Visual BI)</strong></td>
+        <td>Dữ liệu cập nhật đúng lịch, thành công ≥ 95%; Form lưu đúng 100% bản ghi hợp lệ</td>
+        <td>≤ 1 ngày làm việc</td>
+        <td>Dựng Form/báo cáo mới ≤ [X] ngày</td>
+      </tr>
+    </table>
+
+    <h2><span class="num">3.4</span> Yêu cầu tài liệu bàn giao — theo sản phẩm <span class="star-badge">★ MỚI</span></h2>
+    <p class="note">Ma trận tài liệu bắt buộc theo từng nhóm sản phẩm DE. Chú thích: <strong style="color:var(--ink);">✓ Bắt buộc</strong> · <strong style="color:var(--accent);">○ Khi cần</strong> · — Không áp dụng.</p>
+    <table>
+      <tr>
+        <th style="width:34%;">Tài liệu</th>
+        <th style="text-align:center;">Kho / Pipeline</th>
+        <th style="text-align:center;">Tích hợp</th>
+        <th style="text-align:center;">Website</th>
+        <th style="text-align:center;">AppBI</th>
+      </tr>
+      <tr><td><strong>Data dictionary</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="text-align:center;color:#c3ccec;">—</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+      <tr><td><strong>Sơ đồ luồng dữ liệu (blueprint)</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="text-align:center;color:#c3ccec;">—</td><td style="background:var(--accent-soft);text-align:center;font-weight:700;">○</td></tr>
+      <tr><td><strong>Tài liệu mapping tích hợp</strong></td><td style="text-align:center;color:#c3ccec;">—</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="text-align:center;color:#c3ccec;">—</td><td style="text-align:center;color:#c3ccec;">—</td></tr>
+      <tr><td><strong>Bản đối soát số liệu</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+      <tr><td><strong>Lịch cập nhật (schedule)</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--accent-soft);text-align:center;font-weight:700;">○</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+      <tr><td><strong>Tài liệu HDSD</strong></td><td style="text-align:center;color:#c3ccec;">—</td><td style="text-align:center;color:#c3ccec;">—</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+      <tr><td><strong>Phân quyền & tài khoản quản trị</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--accent-soft);text-align:center;font-weight:700;">○</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+      <tr><td><strong>Changelog / version</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+      <tr><td><strong>Biên bản nghiệm thu / bàn giao</strong></td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td><td style="background:var(--ink);color:#fff;text-align:center;font-weight:700;">✓</td></tr>
+    </table>
+
+    <h3>Nội dung tối thiểu & định nghĩa "Đạt" của từng tài liệu</h3>
+    <table>
+      <tr><th>Tài liệu</th><th>Nội dung tối thiểu</th><th>Định nghĩa "Đạt"</th></tr>
+      <tr><td><strong>Data dictionary</strong></td><td>Từng field: tên – kiểu – nguồn – ý nghĩa – cách tính</td><td>100% field có đủ 5 thông tin; khớp bảng thực tế</td></tr>
+      <tr><td><strong>Sơ đồ luồng dữ liệu</strong></td><td>Nguồn → xử lý → bảng đích; tần suất chạy</td><td>Đủ các bước, khớp hệ thống đang chạy</td></tr>
+      <tr><td><strong>Mapping tích hợp</strong></td><td>Mapping field giữa 2 hệ thống, chiều đồng bộ, tần suất, xử lý lỗi</td><td>Đủ mọi field đồng bộ; ghi rõ chiều & tần suất</td></tr>
+      <tr><td><strong>Bản đối soát số liệu</strong></td><td>So khớp chỉ số tổng giữa nguồn và đích</td><td>Sai lệch 0% ở chỉ số tổng; có xác nhận DE + DA</td></tr>
+      <tr><td><strong>Lịch cập nhật</strong></td><td>Tần suất, giờ chạy, thời điểm cập nhật gần nhất</td><td>Ghi rõ tần suất & giờ; DA tra được "last updated"</td></tr>
+      <tr><td><strong>Tài liệu HDSD</strong></td><td>Các bước thao tác chính cho người dùng cuối + ảnh/video</td><td>Người dùng làm theo được, không cần hỏi thêm</td></tr>
+      <tr><td><strong>Phân quyền & tài khoản QT</strong></td><td>Danh sách vai trò – quyền; bàn giao account quản trị</td><td>Đúng vai trò đã thống nhất; account đầy đủ</td></tr>
+      <tr><td><strong>Changelog / version</strong></td><td>Mọi thay đổi cấu trúc/logic kèm ngày & người thực hiện</td><td>Cập nhật ngay khi có thay đổi; báo trước cho DA</td></tr>
+      <tr><td><strong>Biên bản nghiệm thu / bàn giao</strong></td><td>Đúng biểu mẫu team; kèm danh mục tài liệu bàn giao</td><td>Đủ mục, có ký xác nhận các bên</td></tr>
+    </table>
+
+    <h2><span class="num">3.5</span> Báo cáo cập nhật hệ thống định kỳ (toàn bộ) <span class="star-badge">★ MỚI</span></h2>
+    <p class="note">DE phải gửi báo cáo định kỳ về tình hình vận hành <strong>toàn bộ</strong> hệ thống đang phụ trách (cả 4 nhóm sản phẩm), để External nắm được sức khoẻ hệ thống mà không phải tự đi hỏi từng đầu việc.</p>
+    <table>
+      <tr><th>Hạng mục</th><th>Yêu cầu</th></tr>
+      <tr><td><strong>Tần suất</strong></td><td>2 tuần/lần trong giai đoạn bảo hành – bảo trì; báo cáo tổng kết 1 lần/tháng</td></tr>
+      <tr><td><strong>Phạm vi</strong></td><td>Toàn bộ hệ thống DE đang vận hành: Kho/Pipeline · Hệ thống tích hợp · Website · AppBI</td></tr>
+      <tr><td><strong>Hình thức & hạn</strong></td><td>Gửi qua mail kèm file; báo cáo tháng gửi muộn nhất ngày 05 tháng sau</td></tr>
+      <tr><td><strong>Người nhận</strong></td><td>DA/leader External phụ trách (và khách hàng nếu là dự án dịch vụ)</td></tr>
+    </table>
+    <h3>Nội dung tối thiểu của báo cáo</h3>
+    <table>
+      <tr><th>Mục</th><th>Nội dung</th></tr>
+      <tr><td><strong>Tình trạng vận hành</strong></td><td>Trạng thái từng hệ thống trong kỳ (ổn định / có lỗi), theo từng nhóm sản phẩm</td></tr>
+      <tr><td><strong>Chỉ số vận hành</strong></td><td>Tỉ lệ chạy thành công pipeline/đồng bộ, uptime website, số lần cập nhật đúng lịch trong kỳ</td></tr>
+      <tr><td><strong>Sự cố phát sinh</strong></td><td>Danh sách sự cố trong kỳ: mô tả – nguyên nhân – hướng xử lý – trạng thái (đã/đang/chưa xử lý)</td></tr>
+      <tr><td><strong>Thay đổi trong kỳ</strong></td><td>Các thay đổi cấu trúc/logic (trích từ changelog) có ảnh hưởng tới báo cáo của DA</td></tr>
+      <tr><td><strong>Cảnh báo & rủi ro</strong></td><td>Điểm nóng/rủi ro có thể ảnh hưởng hệ thống sắp tới + đề xuất phòng ngừa</td></tr>
+    </table>
+    <p class="note"><strong>Đạt:</strong> gửi đúng hạn, đủ 5 mục nội dung, mọi sự cố trong kỳ đều được ghi nhận & có trạng thái xử lý rõ ràng.</p>
+
+    <h2><span class="num">3.6</span> Yêu cầu chung khác</h2>
+    <table>
+      <tr><th>Nhóm</th><th>Định nghĩa "Đạt" (đo được)</th><th>Cách kiểm chứng</th></tr>
+      <tr>
+        <td><strong>SLA chung</strong></td>
+        <td>Bàn giao đúng deadline đã chốt; tỉ lệ trễ hạn ≤ 10%/quý</td>
+        <td>Nhật ký yêu cầu – phản hồi (ticket/log)</td>
+      </tr>
+      <tr>
+        <td><strong>Quản trị</strong></td>
+        <td>Phân quyền truy cập đúng vai trò; thay đổi cấu trúc/logic đều có version + thông báo trước cho DA</td>
+        <td>Bảng phân quyền + changelog</td>
+      </tr>
+    </table>
+    <p class="note"><em>Các ngưỡng để trong ngoặc [ ] ở mục 3.3 cần chốt số cụ thể với DE trước khi áp dụng.</em></p>
+  </div>
+
+  <footer>Nội bộ — số liệu doanh thu/workload dùng dữ liệu thực tế đã rà soát; ví dụ tính COM mang tính minh hoạ.</footer>
+</div>
+
+<script>
+  const inkSoft = "#4a5a9e";
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = inkSoft;
+
+  // Chart 1 — Hiện tại: doanh thu thực tế vs target cũ
+  new Chart(document.getElementById("chartHienTai"), {
+    type: "bar",
+    data: {
+      labels: ["chinhbui02", "thangtruong", "yenngo", "Khác"],
+      datasets: [
+        { label: "Doanh thu thực tế", data: [227404800, 509900400, 2248260000, 624672000], backgroundColor: "#1a2b6d", borderRadius: 4 },
+        { label: "Target 6 tháng cũ", data: [300000000, 1000000000, 1200000000, null], backgroundColor: "#dde3f7", borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:"bottom", labels:{boxWidth:12,font:{size:11}}} },
+      scales:{ y:{ ticks:{ callback:v => (v/1e6).toLocaleString('vi-VN')+"tr" } } }
+    }
+  });
+</script>
+
+<script>
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  /* ===== Interactive COM calculator ===== */
+  (function(){
+    const LEVELS = [
+      {name:"Chưa đạt Level 1", rev:0,      com:{SE:0,   DA:0,   DE:0,    PM:0},    hot:0},
+      {name:"Level 1",          rev:3.65e9, com:{SE:.05, DA:.25, DE:.25,  PM:.03},  hot:10e6},
+      {name:"Level 2",          rev:6.5e9,  com:{SE:.085,DA:.30, DE:.275, PM:.065}, hot:80e6},
+      {name:"Level 3",          rev:8.0e9,  com:{SE:.10, DA:.30, DE:.30,  PM:.08},  hot:150e6}
+    ];
+    const DEFAULT = [
+      {name:"yenngo",      kpi:5.2e9, pct:(1747260000+501000000)/5.2e9*100},
+      {name:"thangtruong", kpi:2e9,   pct:509900400/2e9*100},
+      {name:"chinhbui02",  kpi:1e9,   pct:227404800/1e9*100}
+    ];
+    const PRESETS = {
+      th1:[100,100,80], th2:[90,70,100], th3:[100,60,50], reset:[100,100,100]
+    };
+    let teams = DEFAULT.map(t=>({...t}));
+
+    const fmt = n => Math.round(n).toLocaleString("vi-VN");
+    const pctf = x => (x*100).toFixed(2)+"%";
+
+    const inputsBox = document.getElementById("teamInputs");
+    const rowsBox = document.getElementById("calcRows");
+    const sumBox = document.getElementById("summaryBox");
+    const fundNote = document.getElementById("fundNote");
+    const roleSel = document.getElementById("roleSel");
+    if(!inputsBox) return;
+
+    function buildInputs(){
+      inputsBox.innerHTML = "";
+      teams.forEach((t,i)=>{
+        const thuc = Math.round(t.pct/100*t.kpi);
+        const row = document.createElement("div");
+        row.className = "team-input";
+        row.innerHTML = `
+          <span class="tname">${t.name}</span>
+          <span class="kpi-wrap">KPI năm (đ)
+            <input type="number" step="100000000" value="${t.kpi}" data-kpi="${i}">
+          </span>
+          <span class="kpi-wrap">Thực đạt (đ)
+            <input type="number" step="10000000" value="${thuc}" data-thuc="${i}">
+          </span>
+          <input type="range" min="0" max="150" step="1" value="${t.pct}" data-pct="${i}">
+          <span class="pctval" id="pv${i}">${t.pct.toFixed(0)}%</span>`;
+        inputsBox.appendChild(row);
+      });
+      const syncRow = i => {
+        const kpiEl=inputsBox.querySelector(`[data-kpi="${i}"]`);
+        const thucEl=inputsBox.querySelector(`[data-thuc="${i}"]`);
+        const pctEl=inputsBox.querySelector(`[data-pct="${i}"]`);
+        thucEl.value=Math.round(teams[i].pct/100*teams[i].kpi);
+        pctEl.value=Math.min(150,teams[i].pct);
+        document.getElementById("pv"+i).textContent=teams[i].pct.toFixed(0)+"%";
+      };
+      inputsBox.querySelectorAll("[data-pct]").forEach(el=>{
+        el.addEventListener("input", e=>{
+          const i=+e.target.dataset.pct; teams[i].pct=+e.target.value; syncRow(i); render();
+        });
+      });
+      inputsBox.querySelectorAll("[data-kpi]").forEach(el=>{
+        el.addEventListener("input", e=>{
+          const i=+e.target.dataset.kpi; teams[i].kpi=+e.target.value||0;
+          syncRow(i); render();  // giữ %đạt, thực đạt tính lại theo KPI mới
+        });
+      });
+      inputsBox.querySelectorAll("[data-thuc]").forEach(el=>{
+        el.addEventListener("input", e=>{
+          const i=+e.target.dataset.thuc; const thuc=+e.target.value||0;
+          teams[i].pct = teams[i].kpi>0 ? thuc/teams[i].kpi*100 : 0;
+          document.getElementById("pv"+i).textContent=teams[i].pct.toFixed(0)+"%";
+          inputsBox.querySelector(`[data-pct="${i}"]`).value=Math.min(150,teams[i].pct);
+          render();
+        });
+      });
+    }
+
+    function levelIdx(total){
+      let idx=0;
+      for(let i=1;i<LEVELS.length;i++){ if(total>=LEVELS[i].rev) idx=i; }
+      return idx;
+    }
+
+    function render(){
+      const role = roleSel.value;
+      const khacEl = document.getElementById("khacInput");
+      const khac = khacEl ? (+khacEl.value||0) : 0;
+      const teamRev = teams.reduce((s,t)=>s+t.pct/100*t.kpi,0);
+      const total = teamRev + khac;
+      const li = levelIdx(total);
+      const base = LEVELS[li].com[role];
+      const nextBase = li<3 ? LEVELS[li+1].com[role] : base;
+      const hot = LEVELS[li].hot;
+
+      let rows = teams.map(t=>{
+        const rev=t.pct/100*t.kpi;
+        const applied=base*Math.min(t.pct/100,1);
+        const com=applied*rev;
+        const chenh=(base-applied)*rev;
+        const bu=(t.pct>=100 && li<3)?(nextBase-base)*rev:0;
+        return {...t, rev, applied, com, chenh, bu};
+      });
+      const chenhPool=rows.reduce((s,r)=>s+r.chenh,0);
+      const buTotal=rows.reduce((s,r)=>s+r.bu,0);
+      const fromChenh=Math.min(buTotal,chenhPool);
+      const remain=buTotal-fromChenh;
+      const fromHot=Math.min(remain,hot);
+      const shortfall=remain-fromHot;
+      const chenhLeft=chenhPool-fromChenh;
+      const hotLeft=hot-fromHot;
+      const fund=hotLeft+chenhLeft;
+
+      sumBox.innerHTML = `
+        <div class="chip">Tổng DT xét Level<b>${fmt(total)}</b></div>
+        <div class="chip">DT team + Khác<b>${fmt(teamRev)} + ${fmt(khac)}</b></div>
+        <div class="chip">Level phòng đạt<b>${LEVELS[li].name}</b></div>
+        <div class="chip">%COM nền (${role})<b>${pctf(base)}</b></div>
+        <div class="chip">Rate Level kế tiếp<b>${li<3?pctf(nextBase):"— (đã cao nhất)"}</b></div>`;
+
+      rowsBox.innerHTML = rows.map(r=>`
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td class="num">${r.pct}%</td>
+          <td class="num">${fmt(r.rev)}</td>
+          <td class="num">${pctf(r.applied)}</td>
+          <td class="num">${fmt(r.com)}</td>
+          <td class="num">${fmt(r.chenh)}</td>
+          <td class="num">${r.bu?fmt(r.bu):"0"}</td>
+          <td class="num"><strong>${fmt(r.com+r.bu)}</strong></td>
+        </tr>`).join("");
+
+      let note = `<strong>Nguồn bù:</strong> chênh gom ${fmt(chenhPool)} → dùng ${fmt(fromChenh)} để bù`;
+      if(remain>0) note += `; thiếu ${fmt(remain)} → rút ${fmt(fromHot)} từ quỹ thưởng nóng (${fmt(hot)})`;
+      note += `. <strong>Quỹ thưởng nóng cuối năm = ${fmt(hotLeft)} (còn lại) + ${fmt(chenhLeft)} (chênh dư) = ${fmt(fund)}.</strong>`;
+      fundNote.innerHTML = note;
+
+      // ===== Cảnh báo vượt thưởng =====
+      const warns=[];
+      const totalPayout = rows.reduce((s,r)=>s+r.com+r.bu,0);
+      if(shortfall>0){
+        warns.push(["red", `VƯỢT TỔNG QUỸ THƯỞNG: phần bù cần ${fmt(buTotal)} nhưng chênh gom + quỹ thưởng nóng chỉ có ${fmt(chenhPool+hot)} → thiếu ${fmt(shortfall)}. Cần công ty duyệt chi thêm hoặc đặt trần bù.`]);
+      }
+      if(fromHot>0 && shortfall<=0){
+        warns.push(["amber", `Quỹ thưởng nóng bị rút ${fmt(fromHot)} để bù cho team đạt → quỹ giảm từ ${fmt(hot)} xuống còn ${fmt(hotLeft)}.`]);
+      }
+      if(hot>0 && fund < hot*0.5 && shortfall<=0 && !(fromHot>0)){
+        warns.push(["amber", `Quỹ thưởng chung cuối năm (${fmt(fund)}) đang thấp hơn 50% mốc thưởng nóng của Level (${fmt(hot)}).`]);
+      }
+      if(li===0){
+        warns.push(["red", `Tổng doanh thu ${fmt(total)} CHƯA đạt mốc Level 1 (${fmt(LEVELS[1].rev)}) → %COM = 0, không có thưởng.`]);
+      }
+      rows.forEach(r=>{ if(r.pct>150) warns.push(["amber",`${r.name} vượt 150% target — kiểm tra lại số thực đạt/KPI.`]); });
+      if(!warns.length){
+        warns.push(["ok", `Trong ngưỡng an toàn: phần bù nằm gọn trong chênh gom, quỹ thưởng nóng không bị ảnh hưởng.`]);
+      }
+      document.getElementById("warnBox").innerHTML = warns.map(w=>
+        `<div class="w ${w[0]}"><span class="ic">${w[0]==="red"?"⛔":w[0]==="amber"?"⚠️":"✓"}</span><span>${w[1]}</span></div>`
+      ).join("");
+    }
+
+    document.querySelectorAll(".presets button").forEach(b=>{
+      b.addEventListener("click", ()=>{
+        const p=PRESETS[b.dataset.p];
+        teams.forEach((t,i)=>t.pct=p[i]);
+        if(b.dataset.p==="reset") teams=DEFAULT.map(t=>({...t}));
+        buildInputs(); render();
+      });
+    });
+    roleSel.addEventListener("change", render);
+    const khacEl0 = document.getElementById("khacInput");
+    if(khacEl0) khacEl0.addEventListener("input", render);
+
+    buildInputs(); render();
+  })();
+</script>
+</body>
+</html>
